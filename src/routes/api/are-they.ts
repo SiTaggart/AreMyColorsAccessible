@@ -43,40 +43,39 @@ const readBody = async (request: Request): Promise<ReadBodyResult> => {
   };
 };
 
+export const postAreThey = async (request: Request): Promise<Response> => {
+  const result = await readBody(request);
+
+  if (!result.ok) {
+    logger.error("invalid json body");
+
+    return jsonResponse({ message: "Error: request body must be valid JSON" }, { status: 400 });
+  }
+
+  const { body } = result;
+  logger.info("body", { body });
+  const colorsArray = body.colors ? ensureColorsAreAnArrayOfTwo(body.colors) : false;
+
+  if (!colorsArray) {
+    logger.error("no array", { body });
+
+    return jsonResponse(
+      { message: "Error: must send a colors key with array of two colors" },
+      { status: 500 },
+    );
+  }
+
+  const rating = getRating(colorsArray);
+  logger.info("rating", { rating });
+
+  return jsonResponse(rating);
+};
+
 export const Route = createFileRoute("/api/are-they")({
   server: {
     handlers: {
       OPTIONS: async ({ request }) => preflightResponse(request),
-      POST: async ({ request }) => {
-        const result = await readBody(request);
-
-        if (!result.ok) {
-          logger.error("invalid json body");
-
-          return jsonResponse(
-            { message: "Error: request body must be valid JSON" },
-            { status: 400 },
-          );
-        }
-
-        const { body } = result;
-        logger.info("body", { body });
-        const colorsArray = body.colors ? ensureColorsAreAnArrayOfTwo(body.colors) : false;
-
-        if (!colorsArray) {
-          logger.error("no array", { body });
-
-          return jsonResponse(
-            { message: "Error: must send a colors key with array of two colors" },
-            { status: 500 },
-          );
-        }
-
-        const rating = getRating(colorsArray);
-        logger.info("rating", { rating });
-
-        return jsonResponse(rating);
-      },
+      POST: async ({ request }) => postAreThey(request),
     },
   },
 });
