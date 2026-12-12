@@ -27,6 +27,27 @@ describe("ColorMatrix", (): void => {
     expect(onColorChangeMock).toHaveBeenCalledWith("#ccc", 0);
   });
 
+  it("keeps the focused hex input when its color changes", (): void => {
+    const { getByTestId, rerender } = render(<ColorMatrix {...mockProps} />);
+    const input = getByTestId("colorhex-0");
+    input.focus();
+    const nextCombos = ColorCombos(["#000", "#ccc", "#777", "#000"]);
+
+    if (nextCombos === false) {
+      throw new Error("Expected the edited palette to produce combinations");
+    }
+
+    rerender(
+      <ColorMatrix
+        {...mockProps}
+        colorCombos={nextCombos}
+        colors={["#000", "#ccc", "#777", "#000"]}
+      />,
+    );
+
+    expect(document.activeElement).toBe(getByTestId("colorhex-0"));
+  });
+
   it("should call the onColorChange method when a color is changed in on a slider", (): void => {
     const { getByTestId } = render(<ColorMatrix {...mockProps} />);
     fireEvent.change(getByTestId("hsl-0-Lightness"), { target: { value: "12" } });
@@ -35,6 +56,7 @@ describe("ColorMatrix", (): void => {
 
   it("renders directional APCA card results", (): void => {
     const colorCombos = ColorCombos(["#fff", "#000"]);
+
     if (colorCombos === false) {
       throw new Error("Expected valid color combinations");
     }

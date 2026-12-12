@@ -16,44 +16,41 @@ const getURL = (colors: ColorPair): string =>
     textColor: colors[0],
   });
 
-const getSlashCommandResponse = (
-  rating: GetRatingReturn,
-  colors: ColorPair,
-): Record<string, unknown> => ({
+const getSlashCommandResponse = (rating: GetRatingReturn, colors: ColorPair) => ({
   blocks: [
     {
       text: {
-        type: "plain_text",
-        text: rating.overall,
         emoji: true,
+        text: rating.overall,
+        type: "plain_text",
       },
       type: "header",
     },
     {
       text: {
-        type: "mrkdwn",
         text: `*${colors[0]}* on *${colors[1]}* has a contrast ratio of *${rating.contrast}*. You will get the following WCAG ratings:`,
+        type: "mrkdwn",
       },
       type: "section",
     },
     {
       text: {
-        type: "mrkdwn",
         text: `Any old text: *${rating.small}*`,
+        type: "mrkdwn",
       },
       type: "section",
     },
     {
       text: {
-        type: "mrkdwn",
         text: `Bold text above 18px: *${rating.bold}*`,
+        type: "mrkdwn",
       },
       type: "section",
     },
     {
       text: {
-        type: "mrkdwn",
         text: `Large text over 24px: *${rating.large}*`,
+        type: "mrkdwn",
       },
       type: "section",
     },
@@ -63,8 +60,8 @@ const getSlashCommandResponse = (
     {
       elements: [
         {
-          type: "mrkdwn",
           text: `Tweak it <https://www.aremycolorsaccessible.com/?${getURL(colors)}|here>.`,
+          type: "mrkdwn",
         },
       ],
       type: "context",
@@ -72,39 +69,40 @@ const getSlashCommandResponse = (
   ],
 });
 
-const getHelpResponse = (): Record<string, unknown> => ({
+const getHelpResponse = () => ({
   blocks: [
     {
       text: {
-        type: "mrkdwn",
         text: `Keep it simple, give me two colors with a space between and I'll tell you if they're an accessible combination. You can try something like:`,
+        type: "mrkdwn",
       },
       type: "section",
     },
     {
       text: {
-        type: "mrkdwn",
         text: `/color-check #fff #000`,
+        type: "mrkdwn",
       },
       type: "section",
     },
     {
       text: {
-        type: "mrkdwn",
         text: `/color-check rgb(255,255,255) rgb(0,0,0)`,
+        type: "mrkdwn",
       },
       type: "section",
     },
   ],
 });
 
-const getColorRatingResponse = (slashText: string): Record<string, unknown> => {
+const getColorRatingResponse = (slashText: string) => {
   const colors = slashText.split(" ");
   logger.info("slash colors", { colors });
   const colorsArray = ensureColorsAreAnArrayOfTwo(colors);
 
   if (!colorsArray) {
     logger.error("slash no array", { text: slashText });
+
     return {
       response_type: "ephemeral",
       text: "Sorry, fellow color checker, that didn't work. Please try again with two, space separated hex or rgb colors.",
@@ -124,25 +122,31 @@ const getColorRatingResponse = (slashText: string): Record<string, unknown> => {
   return getSlashCommandResponse(rating, colorsArray);
 };
 
+const isString = (value: unknown): value is string => typeof value === "string";
+
+const isSlashTextBody = (value: unknown): value is { text: string } =>
+  typeof value === "object" && value !== null && "text" in value && isString(value.text);
+
 const readJsonSlashText = async (request: Request): Promise<string> => {
   const result = await parseJsonBody(request);
 
-  if (!result.ok || typeof result.body !== "object" || result.body === null) {
+  if (!result.ok || !isSlashTextBody(result.body)) {
     return "";
   }
 
-  const { text } = result.body as { text?: unknown };
-  return typeof text === "string" ? text : "";
+  return result.body.text;
 };
 
 export const readSlashText = async (request: Request): Promise<string> => {
   const contentType = request.headers.get("content-type") ?? "";
+
   if (contentType.toLowerCase().includes("application/json")) {
     return readJsonSlashText(request);
   }
 
   const text = await request.text();
   const params = new URLSearchParams(text);
+
   return params.get("text") ?? "";
 };
 
@@ -153,6 +157,7 @@ export const Route = createFileRoute("/api/slash-command")({
       POST: async ({ request }) => {
         const slashText = await readSlashText(request);
         logger.info("slash body", { text: slashText });
+
         return jsonResponse(
           slashText === "help" ? getHelpResponse() : getColorRatingResponse(slashText),
         );

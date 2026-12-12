@@ -3,23 +3,37 @@ import styled from "@emotion/styled";
 import { lighten } from "polished";
 
 const trackColor = "currentColor";
+
 const thumbColor = "currentColor";
 
 const thumbRadius = "2px";
+
 const thumbHeight = "20px";
+
 const thumbWidth = "8px";
+
 const thumbShadowSize = "1px";
+
 const thumbShadowBlur = "1px";
+
 const thumbShadowColor = "#999";
+
 const thumbBorderWidth = "1px";
+
 const thumbBorderColor = "currentColor";
 
 const trackWidth = "100%";
+
 const trackHeight = "4px";
+
 const trackShadowSize = "0";
+
 const trackShadowBlur = "0";
+
 const trackShadowColor = "#fff";
+
 const trackBorderWidth = "1px";
+
 const trackBorderColor = "currentColor";
 
 const trackRadius = "5px";

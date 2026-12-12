@@ -1,11 +1,10 @@
-/* eslint-disable react/display-name */
-import * as React from "react";
+import React from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createMemoryHistory, RouterContextProvider } from "@tanstack/react-router";
 import type { PalettePageQueryString } from "../../../types";
 import { getRouter } from "../../../router";
 import { parsePaletteSearch } from "../../../utils/route-search";
-import { PaletteDataProvider, usePaletteData, PaletteContextProps } from "..";
+import { PaletteDataProvider, usePaletteData, PaletteContextProps, type PaletteState } from "..";
 
 const renderPaletteDataHook = (
   queryString?: Partial<PalettePageQueryString>,
@@ -13,11 +12,14 @@ const renderPaletteDataHook = (
 ) => {
   const history = createMemoryHistory({ initialEntries: [initialEntry] });
   const router = getRouter();
-  const wrapper = ({ children }: { children?: React.ReactNode }): React.ReactElement => (
-    <RouterContextProvider history={history} router={router}>
-      <PaletteDataProvider queryString={queryString}>{children}</PaletteDataProvider>
-    </RouterContextProvider>
-  );
+
+  function wrapper({ children }: { children?: React.ReactNode }): React.ReactElement {
+    return (
+      <RouterContextProvider history={history} router={router}>
+        <PaletteDataProvider queryString={queryString}>{children}</PaletteDataProvider>
+      </RouterContextProvider>
+    );
+  }
 
   return {
     history,
@@ -25,8 +27,21 @@ const renderPaletteDataHook = (
   };
 };
 
-const normalizeContrast = (value: unknown): unknown => {
-  if (typeof value === "number") {
+type SnapshotValue =
+  | string
+  | number
+  | boolean
+  | null
+  | Array<SnapshotValue>
+  | { [key: string]: SnapshotValue };
+
+const isNumber = (value: SnapshotValue): value is number => typeof value === "number";
+
+const isSnapshotObject = (value: SnapshotValue): value is { [key: string]: SnapshotValue } =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const normalizeContrast = (value: SnapshotValue): SnapshotValue => {
+  if (isNumber(value)) {
     return Number(value.toFixed(12));
   }
 
@@ -34,19 +49,45 @@ const normalizeContrast = (value: unknown): unknown => {
     return value.map(normalizeContrast);
   }
 
-  if (value !== null && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value)
-        .filter(([key]) => key !== "algorithm" && key !== "apca")
-        .map(([key, entry]) => [key, normalizeContrast(entry)]),
-    );
+  if (!isSnapshotObject(value)) {
+    return value;
   }
 
-  return value;
+  const entries: Array<[string, SnapshotValue]> = [];
+
+  for (const [key, entry] of Object.entries(value)) {
+    if (key === "algorithm" || key === "apca") {
+      continue;
+    }
+
+    entries.push([key, normalizeContrast(entry)]);
+  }
+
+  return Object.fromEntries(entries);
 };
 
-const expectPaletteData = (actual: unknown, expected: unknown): void => {
-  expect(normalizeContrast(actual)).toEqual(normalizeContrast(expected));
+const isSnapshotValue = (value: unknown): value is SnapshotValue =>
+  value === null ||
+  typeof value === "string" ||
+  typeof value === "number" ||
+  typeof value === "boolean" ||
+  (Array.isArray(value) && value.every(isSnapshotValue)) ||
+  (typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.values(value).every(isSnapshotValue));
+
+const paletteSnapshot = (value: PaletteState): SnapshotValue => {
+  const parsed = structuredClone(value);
+
+  if (!isSnapshotValue(parsed)) {
+    throw new Error("Expected palette data to serialize to JSON");
+  }
+
+  return parsed;
+};
+
+const expectPaletteData = (actual: PaletteState, expected: SnapshotValue): void => {
+  expect(normalizeContrast(paletteSnapshot(actual))).toEqual(normalizeContrast(expected));
 };
 
 describe("usePaletteData hook", (): void => {
@@ -715,15 +756,18 @@ describe("usePaletteData hook", (): void => {
       parsePaletteSearch({ algorithm: "future" }),
       "/palette?algorithm=future",
     );
+
     expect(result.current.paletteData.algorithm).toBe("wcag2");
   });
 
   it("updates the algorithm and URL without changing colors", async (): Promise<void> => {
     const colors = ["#fff", "#000"];
+
     const { history, result } = renderPaletteDataHook(
       { colors },
       "/palette?colors=%23fff&colors=%23000",
     );
+
     const colorCombos = result.current.paletteData.colorCombos;
 
     act((): void => {
@@ -770,6 +814,7 @@ describe("usePaletteData hook", (): void => {
       { algorithm: "apca", colors: ["#fff", "#fff"] },
       "/palette?algorithm=apca&colors=%23fff&colors=%23fff",
     );
+
     expect(result.current.paletteData.colors).toStrictEqual(["#fff", "#fff"]);
     expect(result.current.paletteData.colorCombos).toHaveLength(2);
     expect(result.current.paletteData.colorCombos[0]?.combinations[0]?.apca?.lc).toBe(0);

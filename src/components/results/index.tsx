@@ -12,6 +12,7 @@ import {
 interface AreYouSeriousProps {
   isLight: boolean;
 }
+
 const AreYouSerious: React.FC<AreYouSeriousProps> = ({
   isLight,
 }: AreYouSeriousProps): ReactElement => {
@@ -30,15 +31,23 @@ const AreYouSerious: React.FC<AreYouSeriousProps> = ({
   );
 };
 
-const wcagRowTestIds: Record<string, string> = {
+const wcagRowTestIds = {
   "Bold Text 18px and over": "contrastResult-rating-bold",
   "Large Text 24px and over": "contrastResult-rating-large",
   "Small Text": "contrastResult-rating-small",
 };
 
-const getRowTestId = (label: string): string =>
-  wcagRowTestIds[label] ??
-  `contrastResult-rating-${label.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`;
+const getRowTestId = (label: string): string => {
+  if (
+    label === "Bold Text 18px and over" ||
+    label === "Large Text 24px and over" ||
+    label === "Small Text"
+  ) {
+    return wcagRowTestIds[label];
+  }
+
+  return `contrastResult-rating-${label.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`;
+};
 
 const Results: React.FC = (): ReactElement => {
   const { siteData } = useSiteData();
@@ -68,6 +77,7 @@ const Results: React.FC = (): ReactElement => {
             )}
           </>
         );
+
         return (
           <ContrastResult key={row.label}>
             <ContrastResultDesc isLarge={row.label === "Large Text 24px and over"}>

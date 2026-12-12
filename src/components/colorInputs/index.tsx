@@ -16,6 +16,7 @@ const ColorInputs: React.FC = (): ReactElement => {
   } = useSiteData();
 
   const formTextColor = isLight ? "#343334" : "#fff";
+
   const styles = {
     form: {
       color: formTextColor,

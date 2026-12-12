@@ -13,18 +13,12 @@ const StyledAppContainer = styled.div`
 
 interface AppContainerProps {
   children: React.ReactElement;
-  title?: string;
 }
 
 const AppContainer: React.FC<AppContainerProps> = ({
   children,
-  title = "Are My Colours Accessible",
 }: AppContainerProps): ReactElement => {
   const { siteData } = useSiteData();
-
-  React.useEffect(() => {
-    document.title = title;
-  }, [title]);
 
   const styles = {
     footerLinks: {

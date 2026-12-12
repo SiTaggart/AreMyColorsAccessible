@@ -1,4 +1,4 @@
-import * as React from "react";
+import React from "react";
 import styled from "@emotion/styled";
 
 import { PaletteInput } from "../palette-input";
@@ -16,6 +16,7 @@ const StyledAlgorithmRow = styled.div`
 const PalettePage: React.FC = (): React.ReactElement => {
   const { handleAlgorithmChange, handleColorChange, handleNewColor, paletteData } =
     usePaletteData();
+
   return (
     <>
       <PaletteInput

@@ -13,17 +13,17 @@ export default defineConfig({
   ],
   preview: {
     cors: {
-      origin: "*",
-      methods: ["GET", "POST", "OPTIONS"],
       allowedHeaders: ["Content-Type"],
+      methods: ["GET", "POST", "OPTIONS"],
+      origin: "*",
     },
   },
   server: {
-    port: 3000,
     cors: {
-      origin: "*",
-      methods: ["GET", "POST", "OPTIONS"],
       allowedHeaders: ["Content-Type"],
+      methods: ["GET", "POST", "OPTIONS"],
+      origin: "*",
     },
+    port: 3000,
   },
 });

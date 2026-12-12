@@ -6,6 +6,7 @@ export interface Accessibility {
 }
 
 export type OverallRating = "Yup" | "Kinda" | "Nope";
+
 export type WcagRating = "AAA" | "AA" | "Fail";
 
 export interface ColorRating {
@@ -37,7 +38,7 @@ const colorRating = (accessibility: Accessibility): ColorRating => {
 
   if (small === "AAA" || small === "AA") {
     overall = "Yup";
-  } else if (small === "Fail" && large === "AA") {
+  } else if (large === "AA") {
     overall = "Kinda";
   }
 

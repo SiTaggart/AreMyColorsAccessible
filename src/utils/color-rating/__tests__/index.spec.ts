@@ -11,6 +11,7 @@ describe("utils/colorRating", (): void => {
       aaaLarge: true,
       aaLarge: true,
     };
+
     expect(colorRating(mockRating)).toStrictEqual({
       bold: "AAA",
       large: "AAA",
@@ -26,6 +27,7 @@ describe("utils/colorRating", (): void => {
       aaaLarge: true,
       aaLarge: true,
     };
+
     expect(colorRating(mockRating)).toStrictEqual({
       bold: "AAA",
       large: "AAA",
@@ -41,6 +43,7 @@ describe("utils/colorRating", (): void => {
       aaaLarge: false,
       aaLarge: true,
     };
+
     expect(colorRating(mockRating)).toStrictEqual({
       bold: "AA",
       large: "AA",
@@ -56,6 +59,7 @@ describe("utils/colorRating", (): void => {
       aaaLarge: false,
       aaLarge: false,
     };
+
     expect(colorRating(mockRating)).toStrictEqual({
       bold: "Fail",
       large: "Fail",
@@ -116,11 +120,14 @@ describe("utils/apcaRating", (): void => {
 
   it("rates a real Content-pass Body-fail pair as Kinda", (): void => {
     const colorCombos = ColorCombos(["#ffffff", "#888888"], { uniq: false });
+
     if (colorCombos === false) {
       throw new Error("Expected mid-Lc colors to produce combinations");
     }
-    const combination = colorCombos[0]?.combinations[0];
-    if (combination?.apca === undefined) {
+
+    const combination = colorCombos[0].combinations[0];
+
+    if (combination.apca === undefined) {
       throw new Error("Expected mid-Lc combination to include APCA data");
     }
 

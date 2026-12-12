@@ -18,6 +18,7 @@ describe("FormRange", (): void => {
     const { getByTestId } = render(
       <FormRangeWrapper defaultValue="testing" id="default-value-test" />,
     );
+
     expect(getByTestId("default-value-test").getAttribute("value")).toEqual("testing");
   });
 
@@ -37,9 +38,11 @@ describe("FormRange", (): void => {
 
   it("should set the value of the input when passed a value", (): void => {
     const onChangeMock = vi.fn();
+
     const { getByTestId } = render(
       <FormRangeWrapper id="value-test" onChange={onChangeMock} value={3} />,
     );
+
     expect(getByTestId("value-test").getAttribute("value")).toEqual("3");
   });
 });

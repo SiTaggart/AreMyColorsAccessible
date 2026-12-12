@@ -86,4 +86,5 @@ const About: React.FC = (): ReactElement => (
     </Layout>
   </Container>
 );
+
 export { About };

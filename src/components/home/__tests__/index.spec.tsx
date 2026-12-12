@@ -16,6 +16,7 @@ describe("Home", (): void => {
         <Home />
       </SiteDataProvider>,
     );
+
     expect(asFragment()).toMatchSnapshot();
   });
 });

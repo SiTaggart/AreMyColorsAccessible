@@ -10,6 +10,7 @@ describe("Palette Page", (): void => {
         <PalettePage />
       </PaletteDataProvider>,
     );
+
     expect(asFragment()).toMatchSnapshot();
   });
 

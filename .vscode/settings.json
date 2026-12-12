@@ -6,7 +6,7 @@
   "oxc.configPath": "./oxlint.config.ts",
   "oxc.enable.oxfmt": true,
   "oxc.enable.oxlint": true,
-  "oxc.fmt.configPath": "./.oxfmtrc.json",
+  "oxc.fmt.configPath": "./oxfmt.config.ts",
   "oxc.path.oxfmt": "./node_modules/.bin/oxfmt",
   "oxc.path.oxlint": "./node_modules/.bin/oxlint",
   "[javascript]": {

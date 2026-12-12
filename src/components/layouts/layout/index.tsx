@@ -9,6 +9,7 @@ interface LayoutProps {
 
 const variantSize = ({ variant }: LayoutProps): SerializedStyles => {
   let styles = css``;
+
   switch (variant) {
     case "full": {
       styles = css`
@@ -16,12 +17,14 @@ const variantSize = ({ variant }: LayoutProps): SerializedStyles => {
       `;
       break;
     }
+
     case "large": {
       styles = css`
         max-width: 1200px;
       `;
       break;
     }
+
     case "small": {
       styles = css`
         max-width: 1150px;
@@ -29,12 +32,15 @@ const variantSize = ({ variant }: LayoutProps): SerializedStyles => {
       `;
       break;
     }
+
     default: {
       break;
     }
   }
+
   return styles;
 };
+
 const StyledLayout = styled.div<LayoutProps>`
   margin: 0 auto;
   ${variantSize}

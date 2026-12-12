@@ -1,7 +1,6 @@
 import { SiteDataProvider } from "../../../context/home";
 import { renderWithRouter } from "../../../test/render-with-router";
 import { vi } from "vitest";
-import * as contrastResults from "../../../utils/contrast-results";
 import { Results } from "..";
 
 describe("Results", (): void => {
@@ -11,6 +10,7 @@ describe("Results", (): void => {
         <Results />
       </SiteDataProvider>,
     );
+
     expect(asFragment()).toMatchSnapshot();
   });
 
@@ -28,6 +28,7 @@ describe("Results", (): void => {
         <Results />
       </SiteDataProvider>,
     );
+
     expect(getByTestId("contrastResults-heading").textContent).toBe("Yup");
     expect(getByTestId("contrastResult-rating-small").textContent).toEqual("AAA");
     expect(getByTestId("contrastResult-rating-bold").textContent).toEqual("AAA");
@@ -48,6 +49,7 @@ describe("Results", (): void => {
         <Results />
       </SiteDataProvider>,
     );
+
     expect(getByTestId("contrastResults-heading").textContent).toBe("Yup");
     expect(getByTestId("contrastResult-rating-small").textContent).toEqual("AA");
     expect(getByTestId("contrastResult-rating-bold").textContent).toEqual("AAA");
@@ -68,6 +70,7 @@ describe("Results", (): void => {
         <Results />
       </SiteDataProvider>,
     );
+
     expect(getByTestId("contrastResults-heading").textContent).toBe("Kinda");
     expect(getByTestId("contrastResult-rating-small").textContent).toEqual("Fail");
     expect(getByTestId("contrastResult-rating-bold").textContent).toEqual("AA");
@@ -88,6 +91,7 @@ describe("Results", (): void => {
         <Results />
       </SiteDataProvider>,
     );
+
     expect(getByTestId("contrastResults-heading").textContent).toBe("Nope");
     expect(getByTestId("contrastResult-rating-small").textContent).toEqual("Fail");
     expect(getByTestId("contrastResult-rating-bold").textContent).toEqual("Fail");
@@ -126,6 +130,7 @@ describe("Results", (): void => {
         <Results />
       </SiteDataProvider>,
     );
+
     expect(asFragment()).toMatchSnapshot();
   });
 
@@ -206,7 +211,9 @@ describe("Results", (): void => {
     expect(getByTestId("contrastResults-seriously")).not.toBeNull();
   });
 
-  it("renders Unavailable when APCA data is missing", (): void => {
+  it("renders Unavailable when APCA data is missing", async (): Promise<void> => {
+    const contrastResults = await import("../../../utils/contrast-results");
+
     const spy = vi.spyOn(contrastResults, "getContrastDisplayResult").mockReturnValue({
       heading: "Unavailable",
       metricLabel: "APCA Lc",

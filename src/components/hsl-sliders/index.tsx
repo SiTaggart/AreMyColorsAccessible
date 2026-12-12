@@ -8,8 +8,10 @@ interface HSLColor {
   lightness: number;
   saturation: number;
 }
+
 const convertToHSL = (hex: string): HSLColor => {
   const hsl = Color(hex).hsl();
+
   return {
     hue: Math.round(hsl.hue()),
     lightness: Math.round(hsl.lightness()),
@@ -34,6 +36,7 @@ interface Range {
   symbol: string;
   value: number;
 }
+
 const HslSliders: React.FC<HslSliderProps> = memo(
   ({ id, onChange, value, variant }: HslSliderProps): ReactElement => {
     const hslColorValue: HSLColor = convertToHSL(value);
@@ -44,6 +47,7 @@ const HslSliders: React.FC<HslSliderProps> = memo(
         l: color.lightness,
         s: color.saturation,
       }).hex();
+
       onChange(hex, id);
     };
 
@@ -54,6 +58,7 @@ const HslSliders: React.FC<HslSliderProps> = memo(
         ...convertToHSL(value),
         hue: Number.parseInt(e.currentTarget.value, 10),
       };
+
       updateColor(newHsl);
     };
 
@@ -64,6 +69,7 @@ const HslSliders: React.FC<HslSliderProps> = memo(
         ...convertToHSL(value),
         saturation: Number.parseInt(e.currentTarget.value, 10),
       };
+
       updateColor(newHsl);
     };
 
@@ -74,6 +80,7 @@ const HslSliders: React.FC<HslSliderProps> = memo(
         ...convertToHSL(value),
         lightness: Number.parseInt(e.currentTarget.value, 10),
       };
+
       updateColor(newHsl);
     };
 
@@ -125,5 +132,7 @@ const HslSliders: React.FC<HslSliderProps> = memo(
     );
   },
 );
+
 HslSliders.displayName = "HslSliders";
+
 export { HslSliders };

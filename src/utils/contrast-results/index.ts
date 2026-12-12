@@ -3,6 +3,7 @@ import type { ContrastAlgorithm } from "../../types";
 import { apcaRating, colorRating, type ColorRating, type OverallRating } from "../color-rating";
 
 export type ContrastDisplayVariant = "full" | "compact";
+
 export type ContrastDisplayHeading = OverallRating | "Unavailable";
 
 export interface ContrastDisplayRow {
@@ -86,17 +87,22 @@ const getApcaRows = (
   apca: ApcaAccessibility,
   variant: ContrastDisplayVariant,
 ): Array<ContrastDisplayRow> =>
-  readabilityRows
-    .filter(({ key }) => variant === "full" || compactReadabilityKeys.has(key))
-    .map(({ compactLabel, fullLabel, key }) => {
-      const result = apca.readability[key];
-      return {
+  readabilityRows.flatMap(({ compactLabel, fullLabel, key }) => {
+    if (variant !== "full" && !compactReadabilityKeys.has(key)) {
+      return [];
+    }
+
+    const result = apca.readability[key];
+
+    return [
+      {
         label: variant === "full" ? fullLabel : compactLabel,
         meets: result.meets,
         requirement: `|Lc| ≥ ${result.thresholdLc}`,
         value: result.meets ? "Pass" : "Fail",
-      };
-    });
+      },
+    ];
+  });
 
 const getContrastDisplayResult = (
   combination: Combination,
@@ -106,6 +112,7 @@ const getContrastDisplayResult = (
   if (algorithm === "wcag2") {
     const rating = colorRating(combination.accessibility);
     const ratio = roundMetric(combination.contrast);
+
     return {
       heading: rating.overall,
       metricLabel: "Contrast Ratio",
@@ -127,6 +134,7 @@ const getContrastDisplayResult = (
 
   const rating = apcaRating(combination.apca);
   const lc = roundMetric(combination.apca.lc);
+
   return {
     heading: rating.overall,
     metricLabel: "APCA Lc",

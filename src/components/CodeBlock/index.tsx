@@ -1,4 +1,4 @@
-import * as React from "react";
+import React from "react";
 import { Highlight, Language, themes } from "prism-react-renderer";
 import { Box } from "@twilio-paste/core/box";
 import { useUIDSeed } from "@twilio-paste/core/uid-library";
@@ -41,11 +41,13 @@ interface CodeBlockProps {
   example: string;
   language: Language;
 }
+
 export const CodeBlock: React.FC<CodeBlockProps> = ({
   example,
   language = "jsx",
 }: CodeBlockProps) => {
   const KeySeed = useUIDSeed();
+
   return (
     <Highlight code={example} language={language} theme={themes.nightOwl}>
       {({ className, getLineProps, getTokenProps, style, tokens }) => (

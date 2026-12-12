@@ -1,16 +1,13 @@
-import React, { ReactElement } from "react";
+import { ReactElement } from "react";
 import { renderWithRouter } from "../../../../test/render-with-router";
 import { AppContainer } from "..";
 import { SiteDataProvider } from "../../../../context/home";
 
+function Child(): ReactElement<HTMLDivElement> {
+  return <div />;
+}
+
 describe("AppContainer", (): void => {
-  let ChildComponent: React.FunctionComponent = (): ReactElement<HTMLDivElement> => <div />;
-
-  beforeAll((): void => {
-    // eslint-disable-next-line react/display-name
-    ChildComponent = (): ReactElement<HTMLDivElement> => <div />;
-  });
-
   it("renders without crashing", (): void => {
     const { asFragment } = renderWithRouter(
       <SiteDataProvider
@@ -21,11 +18,12 @@ describe("AppContainer", (): void => {
           textColor: "#fff",
         }}
       >
-        <AppContainer title="are my colors accessible">
-          <ChildComponent />
+        <AppContainer>
+          <Child />
         </AppContainer>
       </SiteDataProvider>,
     );
+
     expect(asFragment()).toMatchSnapshot();
   });
 
@@ -39,11 +37,12 @@ describe("AppContainer", (): void => {
           textColor: "#000",
         }}
       >
-        <AppContainer title="are my colors accessible">
-          <ChildComponent />
+        <AppContainer>
+          <Child />
         </AppContainer>
       </SiteDataProvider>,
     );
+
     expect(asFragment()).toMatchSnapshot();
   });
 });

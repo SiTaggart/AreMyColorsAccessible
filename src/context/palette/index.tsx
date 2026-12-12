@@ -1,4 +1,4 @@
-import * as React from "react";
+import React from "react";
 import { useNavigate } from "@tanstack/react-router";
 import Color, { type ColorInstance } from "color";
 import ColorCombos, { ColorCombo } from "color-combos";
@@ -11,12 +11,14 @@ export interface PaletteContextProps {
   paletteData: PaletteState;
   setPaletteData: React.Dispatch<React.SetStateAction<PaletteState>>;
 }
+
 export interface PaletteState {
   algorithm: ContrastAlgorithm;
   colorCombos: Array<ColorCombo>;
   colors: Array<string>;
   hasError: boolean;
 }
+
 interface PaletteDataProviderProps {
   children?: React.ReactNode;
   queryString?: Partial<PalettePageQueryString>;
@@ -26,36 +28,40 @@ const convertColorStringsToColors = (colorStrings: Array<string>): Array<ColorIn
   let isValidColor = true;
   const colorTypes: Array<ColorInstance> = [];
 
-  // eslint-disable-next-line unicorn/no-array-for-each
-  colorStrings.forEach((color: string): void => {
+  for (const color of colorStrings) {
     try {
       colorTypes.push(Color(color));
     } catch {
       isValidColor = false;
     }
-  });
+  }
 
   if (isValidColor) {
     return colorTypes;
   }
+
   return isValidColor;
 };
 
 const convertColorValuesToArray = (colors: string): Array<string> => {
   const colorsArr: Array<string> = colors.split(/[ ,]+/).filter(Boolean);
+
   const dedupedColors = colorsArr.filter(
     (color, index, self): boolean => self.indexOf(color) === index,
   );
+
   return dedupedColors;
 };
 
 const isValidColor = (hex: string): ColorInstance | false => {
   let color: ColorInstance | false = false;
+
   try {
     color = Color(hex);
   } catch {
     return false;
   }
+
   return color;
 };
 
@@ -72,6 +78,7 @@ const getInitialState = (
 
   if (Array.isArray(queryColors)) {
     const initialColorCombos = getColorCombos(queryColors);
+
     if (initialColorCombos) {
       colors = queryColors;
       colorCombos = initialColorCombos;
@@ -86,19 +93,27 @@ const getInitialState = (
   };
 };
 
-const getPaletteSearch = (state: PaletteState): PalettePageQueryString => ({
-  ...(state.algorithm === "apca" ? { algorithm: state.algorithm } : {}),
-  colors: state.colors,
-});
+const getPaletteSearch = (state: PaletteState): PalettePageQueryString => {
+  const search: PalettePageQueryString = {
+    colors: state.colors,
+  };
 
-// eslint-disable-next-line unicorn/no-useless-undefined
-const PaletteContext = React.createContext<PaletteContextProps | undefined>(undefined);
+  if (state.algorithm === "apca") {
+    search.algorithm = state.algorithm;
+  }
+
+  return search;
+};
+
+const PaletteContext = React.createContext<PaletteContextProps | null>(null);
 
 const usePaletteData = (): PaletteContextProps => {
   const context = React.useContext(PaletteContext);
-  if (!context) {
+
+  if (context === null) {
     throw new Error("usePaletteData must be used with PaletteDataProvider");
   }
+
   return context;
 };
 
@@ -124,6 +139,7 @@ const PaletteDataProvider: React.FC<PaletteDataProviderProps> = ({
       const filteredColors: Array<string> = colors.filter(
         (color): boolean => !paletteData.colors.includes(color),
       );
+
       return [...paletteData.colors, ...filteredColors];
     },
     [paletteData.colors],
@@ -132,18 +148,21 @@ const PaletteDataProvider: React.FC<PaletteDataProviderProps> = ({
   const updateColors = React.useCallback(
     (colors: Array<string>, valid: boolean): void => {
       let newColorCombos: Array<ColorCombo>;
+
       if (valid) {
         const combos = getColorCombos(colors);
         newColorCombos = combos === false ? paletteData.colorCombos : combos;
       } else {
         newColorCombos = paletteData.colorCombos;
       }
+
       const nextState = {
         ...paletteData,
         colorCombos: newColorCombos,
         colors,
         hasError: false,
       };
+
       setPaletteData(nextState);
       updateSearch(nextState);
     },
@@ -162,8 +181,10 @@ const PaletteDataProvider: React.FC<PaletteDataProviderProps> = ({
   const handleNewColor = React.useCallback(
     (colors: string): void => {
       const colorsArray: Array<string> = convertColorValuesToArray(colors);
+
       const convertedColors: Array<ColorInstance> | false =
         convertColorStringsToColors(colorsArray);
+
       const mergedColors: Array<string> = mergeColorsWithState(colorsArray);
 
       if (convertedColors === false) {
@@ -181,6 +202,7 @@ const PaletteDataProvider: React.FC<PaletteDataProviderProps> = ({
         ...paletteData,
         algorithm,
       };
+
       setPaletteData(nextState);
       updateSearch(nextState);
     },

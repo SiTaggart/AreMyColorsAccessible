@@ -1,17 +1,30 @@
 import { ColorPair } from "../../types";
 
-export const ensureColorsAreAnArrayOfTwo = (colors: string | Array<string>): ColorPair | false => {
-  let arrayOfColors = colors;
-  if (typeof colors === "string") {
-    try {
-      arrayOfColors = JSON.parse(colors);
-    } catch {
-      return false;
-    }
+const isString = (value: unknown): value is string => typeof value === "string";
+
+const isStringArray = (value: unknown): value is Array<string> =>
+  Array.isArray(value) && value.every(isString);
+
+const parseColorList = (colors: string): Array<string> | false => {
+  try {
+    const parsed = JSON.parse(colors);
+
+    return isStringArray(parsed) ? parsed : false;
+  } catch {
+    return false;
   }
-  if (Array.isArray(arrayOfColors) && arrayOfColors.length === 2) {
-    const [firstColor, secondColor] = arrayOfColors;
-    return [firstColor, secondColor];
+};
+
+export const ensureColorsAreAnArrayOfTwo = (
+  colors: string | Array<string | number>,
+): ColorPair | false => {
+  const arrayOfColors = Array.isArray(colors) ? colors : parseColorList(colors);
+
+  if (!isStringArray(arrayOfColors) || arrayOfColors.length !== 2) {
+    return false;
   }
-  return false;
+
+  const [firstColor, secondColor] = arrayOfColors;
+
+  return [firstColor, secondColor];
 };

@@ -11,16 +11,20 @@ const StyledFooter = styled.footer`
   text-align: center;
   width: 100%;
 `;
+
 const StyledFooterNav = styled.nav``;
+
 const StyledFooterNavList = styled.ul`
   list-style: none;
   margin: 0 0 1rem;
   padding: 0;
 `;
+
 const StyledFooterNavListItem = styled.li`
   display: inline-block;
   padding: 0 1rem;
 `;
+
 const StyledFooterLink = styled(Link)`
   color: currentColor;
   transition: color 400ms ease-in;
@@ -28,6 +32,7 @@ const StyledFooterLink = styled(Link)`
 
 const Footer: React.FC<FooterProps> = ({ styles }: FooterProps): ReactElement<HTMLDivElement> => {
   const linkStyles: React.CSSProperties | undefined = styles ? styles.footerLinks : undefined;
+
   return (
     <StyledFooter>
       <StyledFooterNav>

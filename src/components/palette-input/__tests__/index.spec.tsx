@@ -13,6 +13,7 @@ describe("PaletteInput", (): void => {
     const { asFragment } = render(
       <PaletteInput errorMessage="I'm an error" onColorAdd={mockOnColorAdd} />,
     );
+
     expect(asFragment()).toMatchSnapshot();
   });
 });

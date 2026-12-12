@@ -1,12 +1,12 @@
-import * as React from "react";
+import React from "react";
 import { useNavigate } from "@tanstack/react-router";
 import Color, { type ColorInstance } from "color";
 import ColorCombos, { ColorCombo } from "color-combos";
 import { ContrastAlgorithm, HomePageQueryString, SiteData } from "../../types";
 
 export interface HomeContextInterface {
-  handleBackgroundColorInputChange: (value: string) => void;
   handleAlgorithmChange: (algorithm: ContrastAlgorithm) => void;
+  handleBackgroundColorInputChange: (value: string) => void;
   handleTextColorInputChange: (value: string) => void;
   siteData: SiteData;
 }
@@ -18,26 +18,31 @@ interface SiteDataProviderProps {
 
 const checkBackgroundLightness = (hex: string): boolean => {
   let light;
+
   try {
     light = Color(hex).isLight();
   } catch {
     light = true;
   }
+
   return light;
 };
 
 const isValidColor = (value: string): ColorInstance | false => {
   let color: ColorInstance | false = false;
+
   try {
     color = Color(value);
   } catch {
     return false;
   }
+
   return color;
 };
 
 const getColorCombos = (colors: Array<string>): Array<ColorCombo> => {
   const combos = ColorCombos(colors, { uniq: false });
+
   return combos === false ? [] : combos;
 };
 
@@ -46,19 +51,19 @@ const setInitialContext = (initialSiteData: Partial<SiteData> | undefined): Site
   let textColor = "#FFFFFF";
   let background = "#1276CE";
   let isLight = false;
+
   if (
-    initialSiteData !== undefined &&
-    typeof initialSiteData.textColor === "string" &&
-    typeof initialSiteData.background === "string" &&
+    initialSiteData?.textColor !== undefined &&
+    initialSiteData.background !== undefined &&
     isValidColor(initialSiteData.textColor) &&
     isValidColor(initialSiteData.background)
   ) {
     textColor = initialSiteData.textColor;
     background = initialSiteData.background;
     isLight =
-      typeof initialSiteData.isLight === "boolean"
-        ? initialSiteData.isLight
-        : checkBackgroundLightness(background);
+      initialSiteData.isLight === undefined
+        ? checkBackgroundLightness(background)
+        : initialSiteData.isLight;
   }
 
   return {
@@ -72,22 +77,29 @@ const setInitialContext = (initialSiteData: Partial<SiteData> | undefined): Site
 
 const getHomeSearch = (siteData: SiteData): HomePageQueryString => {
   const { algorithm, background, isLight, textColor } = siteData;
-  return {
-    ...(algorithm === "apca" ? { algorithm } : {}),
+
+  const search: HomePageQueryString = {
     background,
     isLight,
     textColor,
   };
+
+  if (algorithm === "apca") {
+    search.algorithm = algorithm;
+  }
+
+  return search;
 };
 
-// eslint-disable-next-line unicorn/no-useless-undefined
-const HomeContext = React.createContext<HomeContextInterface | undefined>(undefined);
+const HomeContext = React.createContext<HomeContextInterface | null>(null);
 
 const useSiteData = (): HomeContextInterface => {
   const context = React.useContext(HomeContext);
-  if (!context) {
+
+  if (context === null) {
     throw new Error("useSiteData must be used with SiteDataProvider");
   }
+
   return context;
 };
 
@@ -117,6 +129,7 @@ const SiteDataProvider: React.FunctionComponent<SiteDataProviderProps> = ({
         isLight: checkBackgroundLightness(backgroundColor),
         textColor,
       };
+
       setSiteData(nextState);
       updateSearch(nextState);
     },
@@ -129,6 +142,7 @@ const SiteDataProvider: React.FunctionComponent<SiteDataProviderProps> = ({
         ...siteData,
         background: value,
       };
+
       if (isValidColor(value)) {
         setNewColorCombo(siteData.textColor, value);
       } else {
@@ -145,6 +159,7 @@ const SiteDataProvider: React.FunctionComponent<SiteDataProviderProps> = ({
         ...siteData,
         textColor: value,
       };
+
       if (isValidColor(value)) {
         setNewColorCombo(value, siteData.background);
       } else {
@@ -161,6 +176,7 @@ const SiteDataProvider: React.FunctionComponent<SiteDataProviderProps> = ({
         ...siteData,
         algorithm,
       };
+
       setSiteData(nextState);
       updateSearch(nextState);
     },

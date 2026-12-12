@@ -12,14 +12,62 @@ import { Container } from "../layouts/container";
 import { Footer } from "../footer";
 import { Layout } from "../layouts/layout";
 import { CodeBlock } from "../CodeBlock";
-import type { GetRatingReturn } from "../../utils/color-rating";
+
+type JsonValue = string | number | boolean | null | Array<JsonValue> | { [key: string]: JsonValue };
+
+const isJsonPrimitive = (value: unknown): value is string | number | boolean | null =>
+  value === null ||
+  typeof value === "string" ||
+  typeof value === "number" ||
+  typeof value === "boolean";
+
+const isJsonValue = (value: unknown): value is JsonValue =>
+  isJsonPrimitive(value) ||
+  (Array.isArray(value) && value.every(isJsonValue)) ||
+  isJsonObject(value);
+
+const isJsonObject = (value: unknown): value is { [key: string]: JsonValue } => {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return false;
+  }
+
+  return Object.values(value).every(isJsonValue);
+};
+
+const defaultForeground = "#5c0700";
+
+const defaultBackground = "#e4ef65";
+
+const requestRating = ({
+  background,
+  foreground,
+  onResult,
+}: {
+  background: string;
+  foreground: string;
+  onResult: (result: JsonValue) => void;
+}): void => {
+  void fetch("/api/are-they", {
+    body: JSON.stringify({ colors: [foreground, background] }),
+    method: "POST",
+    mode: "cors",
+  })
+    .then(async (response) => response.json())
+    .then((json) => {
+      if (isJsonValue(json)) {
+        onResult(json);
+      }
+    });
+};
 
 const PostURL = `https://www.aremycolorsaccessible.com/api/are-they`.trim();
+
 const PostBody = `
 {
   "colors": ["#fff", "#000"]
 }
 `.trim();
+
 const returnBlock = `
 {
   "Small": "AAA" | "AA" | "A" | "Fail",
@@ -31,11 +79,23 @@ const returnBlock = `
 `.trim();
 
 const APIPage: React.FC = () => {
-  const [foreground, setForeground] = React.useState("#5c0700");
+  const [foreground, setForeground] = React.useState(defaultForeground);
   const foregroundID = useUID();
-  const [background, setBackground] = React.useState("#e4ef65");
+  const [background, setBackground] = React.useState(defaultBackground);
   const backgroundID = useUID();
-  const [postResult, setPostResult] = React.useState<GetRatingReturn | false | null>(null);
+  const [postResult, setPostResult] = React.useState<JsonValue | null>(null);
+
+  const defaultRequestRef = React.useCallback((node: HTMLInputElement | null): void => {
+    if (node === null) {
+      return;
+    }
+
+    requestRating({
+      background: defaultBackground,
+      foreground: defaultForeground,
+      onResult: setPostResult,
+    });
+  }, []);
 
   const examplePostFetch = `
 fetch('https://www.aremycolorsaccessible.com/api/are-they', {
@@ -48,19 +108,6 @@ fetch('https://www.aremycolorsaccessible.com/api/are-they', {
     doSomethingWithJSON(json)
   });
 `.trim();
-
-  const getPostResult = (fg: string, bg: string): Promise<void> =>
-    fetch("/api/are-they", {
-      body: JSON.stringify({ colors: [fg, bg] }),
-      method: "POST",
-      mode: "cors",
-    })
-      .then(async (response) => (await response.json()) as GetRatingReturn | false)
-      .then((json) => setPostResult(json));
-
-  React.useEffect(() => {
-    getPostResult(foreground, background);
-  }, [foreground, background]);
 
   return (
     <Theme.Provider customBreakpoints={["240px", "320px", "468px", "768px", "1024px"]}>
@@ -105,7 +152,16 @@ fetch('https://www.aremycolorsaccessible.com/api/are-they', {
                     <input
                       aria-label="Foreground"
                       id={foregroundID}
-                      onChange={(e) => setForeground(e.currentTarget.value)}
+                      onChange={(event) => {
+                        const nextForeground = event.currentTarget.value;
+                        setForeground(nextForeground);
+                        requestRating({
+                          background,
+                          foreground: nextForeground,
+                          onResult: setPostResult,
+                        });
+                      }}
+                      ref={defaultRequestRef}
                       type="color"
                       value={foreground}
                     />
@@ -115,7 +171,15 @@ fetch('https://www.aremycolorsaccessible.com/api/are-they', {
                     <input
                       aria-label="Background"
                       id={backgroundID}
-                      onChange={(e) => setBackground(e.currentTarget.value)}
+                      onChange={(event) => {
+                        const nextBackground = event.currentTarget.value;
+                        setBackground(nextBackground);
+                        requestRating({
+                          background: nextBackground,
+                          foreground,
+                          onResult: setPostResult,
+                        });
+                      }}
                       type="color"
                       value={background}
                     />
@@ -171,5 +235,4 @@ fetch('https://www.aremycolorsaccessible.com/api/are-they', {
   );
 };
 
-// eslint-disable-next-line import/no-default-export
-export default APIPage;
+export { APIPage };

@@ -1,7 +1,9 @@
 import { spawn, type ChildProcess } from "node:child_process";
 
 const host = "127.0.0.1";
+
 const port = 4173;
+
 const baseUrl = `http://${host}:${port}`;
 
 interface HtmlRoute {
@@ -49,6 +51,7 @@ const waitForServer = async (): Promise<void> => {
   while (Date.now() - startedAt < 20_000) {
     try {
       const response = await fetch(baseUrl);
+
       if (response.ok) {
         return;
       }
@@ -84,8 +87,20 @@ const assertHtmlRoute = async ({
   }
 };
 
+const isAreTheySuccess = (value: unknown): value is { contrast: "21: 1"; overall: "Yup" } =>
+  typeof value === "object" &&
+  value !== null &&
+  "overall" in value &&
+  "contrast" in value &&
+  value.overall === "Yup" &&
+  value.contrast === "21: 1";
+
+const hasBlocks = (value: unknown): value is { blocks: ReadonlyArray<object> } =>
+  typeof value === "object" && value !== null && "blocks" in value && Array.isArray(value.blocks);
+
 const assertAreTheyApi = async (): Promise<void> => {
   const preflight = await fetch(`${baseUrl}/api/are-they`, { method: "OPTIONS" });
+
   if (preflight.status !== 204 || preflight.headers.get("access-control-allow-origin") !== "*") {
     throw new Error("/api/are-they CORS preflight contract failed");
   }
@@ -94,9 +109,10 @@ const assertAreTheyApi = async (): Promise<void> => {
     body: JSON.stringify({ colors: ["#fff", "#000"] }),
     method: "POST",
   });
-  const json = (await response.json()) as { contrast?: unknown; overall?: unknown };
 
-  if (response.status !== 200 || json.overall !== "Yup" || json.contrast !== "21: 1") {
+  const json = await response.json();
+
+  if (response.status !== 200 || !isAreTheySuccess(json)) {
     throw new Error(`/api/are-they returned unexpected payload: ${JSON.stringify(json)}`);
   }
 };
@@ -106,9 +122,10 @@ const assertSlashCommandApi = async (): Promise<void> => {
     body: new URLSearchParams({ text: "help" }),
     method: "POST",
   });
-  const json = (await response.json()) as { blocks?: unknown };
 
-  if (response.status !== 200 || !Array.isArray(json.blocks)) {
+  const json = await response.json();
+
+  if (response.status !== 200 || !hasBlocks(json)) {
     throw new Error(`/api/slash-command returned unexpected payload: ${JSON.stringify(json)}`);
   }
 };
@@ -121,14 +138,14 @@ const run = async (): Promise<void> => {
 
     for (const route of htmlRoutes) {
       await assertHtmlRoute(route);
-      console.log(`ok ${route.path}`);
+      process.stdout.write(`ok ${route.path}\n`);
     }
 
     await assertAreTheyApi();
-    console.log("ok /api/are-they");
+    process.stdout.write("ok /api/are-they\n");
 
     await assertSlashCommandApi();
-    console.log("ok /api/slash-command");
+    process.stdout.write("ok /api/slash-command\n");
   } finally {
     server.kill("SIGTERM");
   }

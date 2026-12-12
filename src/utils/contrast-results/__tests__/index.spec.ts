@@ -2,18 +2,31 @@ import ColorCombos, { type Combination } from "color-combos";
 import { getContrastDisplayResult } from "..";
 
 const colorCombos = ColorCombos(["#fff", "#000"]);
+
 if (colorCombos === false) {
   throw new Error("Expected test colors to produce combinations");
 }
 
-const baseCombination = colorCombos[0]?.combinations[0];
-if (baseCombination === undefined) {
-  throw new Error("Expected test combination to include APCA data");
-}
+const baseCombination = colorCombos[0].combinations[0];
+
 const baseApca = baseCombination.apca;
+
 if (baseApca === undefined) {
   throw new Error("Expected test combination to include APCA data");
 }
+
+const getResult = (lc: number) =>
+  getContrastDisplayResult(
+    {
+      ...baseCombination,
+      apca: {
+        ...baseApca,
+        lc,
+      },
+    },
+    "apca",
+    "full",
+  );
 
 const wcagCombination: Combination = {
   accessibility: {
@@ -114,6 +127,7 @@ describe("getContrastDisplayResult", (): void => {
         lc,
       },
     };
+
     expect(getContrastDisplayResult(combination, "apca", "full").metricValue).toBe(expected);
   });
 
@@ -129,19 +143,6 @@ describe("getContrastDisplayResult", (): void => {
   });
 
   it("keeps Seriously as an overlay at the APCA boundary", (): void => {
-    const getResult = (lc: number) =>
-      getContrastDisplayResult(
-        {
-          ...baseCombination,
-          apca: {
-            ...baseApca,
-            lc,
-          },
-        },
-        "apca",
-        "full",
-      );
-
     expect(getResult(14.99).showSeriously).toBe(true);
     expect(getResult(-14.99).showSeriously).toBe(true);
     expect(getResult(15).showSeriously).toBe(false);

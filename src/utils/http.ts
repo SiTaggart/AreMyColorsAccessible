@@ -8,7 +8,7 @@ const requestedCorsHeaders = (request: Request): string =>
   request.headers.get("Access-Control-Request-Headers") ??
   corsHeaders["Access-Control-Allow-Headers"];
 
-export const jsonResponse = (body: unknown, init: ResponseInit = {}): Response =>
+export const jsonResponse = <Body>(body: Body, init: ResponseInit = {}): Response =>
   new Response(JSON.stringify(body), {
     ...init,
     headers: {
@@ -39,12 +39,13 @@ export type JsonBodyParseResult =
 
 export const parseJsonBody = async (request: Request): Promise<JsonBodyParseResult> => {
   const text = await request.text();
+
   if (!text) {
     return { body: {}, ok: true };
   }
 
   try {
-    return { body: JSON.parse(text) as unknown, ok: true };
+    return { body: JSON.parse(text), ok: true };
   } catch {
     return { error: "invalid-json", ok: false };
   }

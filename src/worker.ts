@@ -27,6 +27,7 @@ export default {
     }
 
     const response = await start.fetch(...args);
+
     return isApiRequest(request) ? withCors(response) : response;
   },
 };
