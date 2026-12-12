@@ -13,6 +13,7 @@ export interface ColorCardProps extends Pick<
 interface StyledColorCardProps {
   isNotImportant?: boolean;
 }
+
 const StyledColorCard = styled.div<StyledColorCardProps>`
   display: flex;
   flex-direction: column;
@@ -33,6 +34,7 @@ export const StyledCardRow = styled.div`
 interface StyledColorSwatchProps {
   color: string;
 }
+
 const StyledColorSwatch = styled.div<StyledColorSwatchProps>`
   color: ${(props): string => props.color};
   flex: 1;
@@ -44,19 +46,23 @@ const StyledColorSwatch = styled.div<StyledColorSwatchProps>`
 interface StyledColorCardPillProps {
   status?: "success" | "error";
 }
+
 const getStatusStyles = (props: StyledColorCardPillProps): CSSObject => {
   switch (props.status) {
     case "success": {
       return { backgroundColor: "#CFFCDA", color: "#004215" };
     }
+
     case "error": {
       return { backgroundColor: "#FBDBDB", color: "#C52020" };
     }
+
     default: {
       return { backgroundColor: "#F7F8F8", color: "#666D70" };
     }
   }
 };
+
 const StyledColorCardPill = styled.span<StyledColorCardPillProps>`
   ${getStatusStyles};
   border-radius: 3px;

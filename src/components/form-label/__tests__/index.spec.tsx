@@ -13,6 +13,7 @@ describe("FormLabel", (): void => {
         children
       </FormLabel>,
     );
+
     expect(asFragment()).toMatchSnapshot();
   });
 });

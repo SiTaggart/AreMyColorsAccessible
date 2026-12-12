@@ -8,6 +8,7 @@ describe("Layout", (): void => {
         <div>children</div>
       </Layout>,
     );
+
     expect(asFragment()).toMatchSnapshot();
   });
 
@@ -17,6 +18,7 @@ describe("Layout", (): void => {
         <div>children</div>
       </Layout>,
     );
+
     expect(asFragment()).toMatchSnapshot();
   });
 
@@ -26,6 +28,7 @@ describe("Layout", (): void => {
         <div>children</div>
       </Layout>,
     );
+
     expect(asFragment()).toMatchSnapshot();
   });
 
@@ -35,6 +38,7 @@ describe("Layout", (): void => {
         <div>children</div>
       </Layout>,
     );
+
     expect(asFragment()).toMatchSnapshot();
   });
 });

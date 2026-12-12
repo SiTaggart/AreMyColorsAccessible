@@ -28,8 +28,10 @@ const variantCompact = (props: HSLSLiderCommonProps): SerializedStyles => {
       text-align: left;
     `;
   }
+
   return css``;
 };
+
 export const HSLSliderLabelContainer = styled.div<HSLSLiderCommonProps>`
   ${variantCompact}
 `;

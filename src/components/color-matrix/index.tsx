@@ -1,4 +1,3 @@
-/* eslint-disable react/no-array-index-key */
 import React, { ReactElement } from "react";
 import styled from "@emotion/styled";
 import { ColorCombo } from "color-combos";
@@ -19,11 +18,14 @@ const StyledColorMatrix = styled.section`
   margin-top: 3rem;
   overflow-x: auto;
 `;
+
 const StyledColorMatrixTable = styled.table`
   border-collapse: collapse;
   width: 100%;
 `;
+
 const StyledColorMatrixTr = styled.tr``;
+
 const StyledColorMatrixTh = styled.th`
   font-weight: bold;
   padding: 0.5rem;
@@ -32,6 +34,7 @@ const StyledColorMatrixTh = styled.th`
     padding-left: 0;
   }
 `;
+
 const StyledColorMatrixTd = styled.td`
   border: solid 1px #fff;
   padding: 0.5rem;
@@ -53,7 +56,7 @@ const ColorMatrix: React.FC<ColorMatrixProps> = ({
             }}
           />
           {colorCombos.map((color, index): ReactElement => (
-            <StyledColorMatrixTh data-testid="colorMatrix-th" key={index} scope="col">
+            <StyledColorMatrixTh data-testid="colorMatrix-th" key={color.hex} scope="col">
               <FormInput
                 ariaLabel="hex colour code"
                 css={{
@@ -77,14 +80,15 @@ const ColorMatrix: React.FC<ColorMatrixProps> = ({
       </thead>
       <tbody>
         {colorCombos.map((color, index): ReactElement => (
-          <StyledColorMatrixTr data-testid="colorMatrix-tr" key={index}>
+          <StyledColorMatrixTr data-testid="colorMatrix-tr" key={color.hex}>
             <StyledColorMatrixTh data-testid="colorMatrix-th" scope="row">
               {color.hex}
             </StyledColorMatrixTh>
             {color.combinations.map((combo, comboIndex): ReactElement => {
               const result = getContrastDisplayResult(combo, algorithm, "compact");
+
               return (
-                <React.Fragment key={comboIndex}>
+                <React.Fragment key={`${color.hex}-${combo.hex}`}>
                   {index === comboIndex && <StyledColorMatrixTd>&nbsp;</StyledColorMatrixTd>}
                   <StyledColorMatrixTd
                     style={{
@@ -110,4 +114,3 @@ const ColorMatrix: React.FC<ColorMatrixProps> = ({
 );
 
 export { ColorMatrix };
-/* eslint-enable react/no-array-index-key */

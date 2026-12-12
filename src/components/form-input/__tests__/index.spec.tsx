@@ -27,6 +27,7 @@ describe("FormInput", (): void => {
     const { getByLabelText, getByText } = render(
       <FormInputWrapper ariaLabel="error input" errorMessage="this is an error" />,
     );
+
     expect(getByLabelText("error input").getAttribute("aria-describedby")).toEqual(
       "error-message-label-form-id",
     );
@@ -63,14 +64,17 @@ describe("FormInput", (): void => {
     const { getByTestId } = render(
       <FormInputWrapper id="style-test" style={{ background: "red" }} />,
     );
+
     expect(getByTestId("style-test").getAttribute("style")).toEqual("background: red;");
   });
 
   it("should set the value of the input when passed a value", (): void => {
     const onChangeMock = vi.fn();
+
     const { getByTestId } = render(
       <FormInputWrapper id="value-test" onChange={onChangeMock} value="testing" />,
     );
+
     expect(getByTestId("value-test").getAttribute("value")).toEqual("testing");
   });
 });

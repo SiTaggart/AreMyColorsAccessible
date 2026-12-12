@@ -1,6 +1,7 @@
 interface Breakpoints {
   [key: string]: string;
 }
+
 export const breakpoints: Breakpoints = {
   large: "1220px",
   medium: "1024px",

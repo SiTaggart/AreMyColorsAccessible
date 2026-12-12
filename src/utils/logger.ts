@@ -1,11 +1,17 @@
-type LogFields = Record<string, unknown>;
+const log = <Fields>(level: "info" | "error", message: string, fields?: Fields): void => {
+  const payload = fields === undefined ? { message } : Object.assign({ message }, fields);
+  const line = `${JSON.stringify(payload)}\n`;
 
-const log = (level: "info" | "error", message: string, fields?: LogFields): void => {
-  const payload = fields ? { message, ...fields } : { message };
-  console[level](JSON.stringify(payload));
+  if (level === "error") {
+    process.stderr.write(line);
+
+    return;
+  }
+
+  process.stdout.write(line);
 };
 
 export const logger = {
-  error: (message: string, fields?: LogFields): void => log("error", message, fields),
-  info: (message: string, fields?: LogFields): void => log("info", message, fields),
+  error: <Fields>(message: string, fields?: Fields): void => log("error", message, fields),
+  info: <Fields>(message: string, fields?: Fields): void => log("info", message, fields),
 };

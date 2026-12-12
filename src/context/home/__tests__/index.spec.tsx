@@ -1,8 +1,7 @@
-/* eslint-disable react/display-name */
-import * as React from "react";
+import React from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { createMemoryHistory, RouterContextProvider } from "@tanstack/react-router";
-import type { HomePageQueryString } from "../../../types";
+import type { HomePageQueryString, SiteData } from "../../../types";
 import { getRouter } from "../../../router";
 import { parseSiteSearch } from "../../../utils/route-search";
 import { SiteDataProvider, useSiteData, HomeContextInterface } from "..";
@@ -10,11 +9,14 @@ import { SiteDataProvider, useSiteData, HomeContextInterface } from "..";
 const renderSiteDataHook = (initialSiteData?: Partial<HomePageQueryString>, initialEntry = "/") => {
   const history = createMemoryHistory({ initialEntries: [initialEntry] });
   const router = getRouter();
-  const wrapper = ({ children }: { children?: React.ReactNode }): React.ReactElement => (
-    <RouterContextProvider history={history} router={router}>
-      <SiteDataProvider initialSiteData={initialSiteData}>{children}</SiteDataProvider>
-    </RouterContextProvider>
-  );
+
+  function wrapper({ children }: { children?: React.ReactNode }): React.ReactElement {
+    return (
+      <RouterContextProvider history={history} router={router}>
+        <SiteDataProvider initialSiteData={initialSiteData}>{children}</SiteDataProvider>
+      </RouterContextProvider>
+    );
+  }
 
   return {
     history,
@@ -22,8 +24,21 @@ const renderSiteDataHook = (initialSiteData?: Partial<HomePageQueryString>, init
   };
 };
 
-const normalizeSiteData = (value: unknown): unknown => {
-  if (typeof value === "number") {
+type SnapshotValue =
+  | string
+  | number
+  | boolean
+  | null
+  | Array<SnapshotValue>
+  | { [key: string]: SnapshotValue };
+
+const isNumber = (value: SnapshotValue): value is number => typeof value === "number";
+
+const isSnapshotObject = (value: SnapshotValue): value is { [key: string]: SnapshotValue } =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const normalizeSiteData = (value: SnapshotValue): SnapshotValue => {
+  if (isNumber(value)) {
     return Number(value.toFixed(12));
   }
 
@@ -31,19 +46,45 @@ const normalizeSiteData = (value: unknown): unknown => {
     return value.map(normalizeSiteData);
   }
 
-  if (value !== null && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value)
-        .filter(([key]) => key !== "algorithm" && key !== "apca")
-        .map(([key, entry]) => [key, normalizeSiteData(entry)]),
-    );
+  if (!isSnapshotObject(value)) {
+    return value;
   }
 
-  return value;
+  const entries: Array<[string, SnapshotValue]> = [];
+
+  for (const [key, entry] of Object.entries(value)) {
+    if (key === "algorithm" || key === "apca") {
+      continue;
+    }
+
+    entries.push([key, normalizeSiteData(entry)]);
+  }
+
+  return Object.fromEntries(entries);
 };
 
-const expectSiteData = (actual: unknown, expected: unknown): void => {
-  expect(normalizeSiteData(actual)).toEqual(normalizeSiteData(expected));
+const isSnapshotValue = (value: unknown): value is SnapshotValue =>
+  value === null ||
+  typeof value === "string" ||
+  typeof value === "number" ||
+  typeof value === "boolean" ||
+  (Array.isArray(value) && value.every(isSnapshotValue)) ||
+  (typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.values(value).every(isSnapshotValue));
+
+const siteDataSnapshot = (value: SiteData): SnapshotValue => {
+  const parsed = structuredClone(value);
+
+  if (!isSnapshotValue(parsed)) {
+    throw new Error("Expected site data to serialize to JSON");
+  }
+
+  return parsed;
+};
+
+const expectSiteData = (actual: SiteData, expected: SnapshotValue): void => {
+  expect(normalizeSiteData(siteDataSnapshot(actual))).toEqual(normalizeSiteData(expected));
 };
 
 describe("useSiteData hook", (): void => {
@@ -97,6 +138,7 @@ describe("useSiteData hook", (): void => {
       isLight: true,
       textColor: "rgb(239,239,239)",
     });
+
     expectSiteData(initialContext.current.siteData, {
       background: "#111",
       colorCombos: [
@@ -344,10 +386,12 @@ describe("useSiteData hook", (): void => {
       isLight: false,
       textColor: "#fff",
     };
+
     const { history, result } = renderSiteDataHook(
       initialSiteData,
       "/?background=%23000&isLight=false&textColor=%23fff",
     );
+
     const colorCombos = result.current.siteData.colorCombos;
 
     act((): void => {
@@ -384,6 +428,7 @@ describe("useSiteData hook", (): void => {
       isLight: true,
       textColor: "#fff",
     });
+
     expect(result.current.siteData.colorCombos).toHaveLength(2);
     expect(result.current.siteData.colorCombos[0]?.combinations[0]?.apca?.lc).toBe(0);
   });

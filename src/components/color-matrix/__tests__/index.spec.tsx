@@ -35,6 +35,7 @@ describe("ColorMatrix", (): void => {
 
   it("renders directional APCA card results", (): void => {
     const colorCombos = ColorCombos(["#fff", "#000"]);
+
     if (colorCombos === false) {
       throw new Error("Expected valid color combinations");
     }

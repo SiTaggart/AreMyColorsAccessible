@@ -18,13 +18,24 @@ interface PaletteInputProps {
   onColorAdd: (colors: string) => void;
 }
 
+const hasStringValue = (value: unknown): value is { value: string } =>
+  typeof value === "object" &&
+  value !== null &&
+  "value" in value &&
+  typeof value.value === "string";
+
 const PaletteInput: React.FC<PaletteInputProps> = ({
   errorMessage,
   ...props
 }: PaletteInputProps): ReactElement<HTMLFormElement> => {
-  const handleFormSubmit = (e: FormEvent<HTMLFormElement>): void => {
-    e.preventDefault();
-    const colorInput: HTMLInputElement = (e.target as HTMLFormElement).paletteFormInput;
+  const handleFormSubmit = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    const colorInput = event.currentTarget.elements.namedItem("paletteFormInput");
+
+    if (!hasStringValue(colorInput)) {
+      return;
+    }
+
     props.onColorAdd(colorInput.value);
   };
 

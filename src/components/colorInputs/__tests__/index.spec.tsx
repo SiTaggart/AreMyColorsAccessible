@@ -1,18 +1,18 @@
 import { render, fireEvent } from "@testing-library/react";
 import ColorCombos, { ColorCombo } from "color-combos";
 import { ColorInputs } from "..";
-import * as HomeContext from "../../../context/home";
+import { type HomeContextInterface } from "../../../context/home";
+
+const homeContext = await import("../../../context/home");
 
 describe("ColorInputs", (): void => {
   let colorCombos: Array<ColorCombo> | false;
-  let mockContext: HomeContext.HomeContextInterface;
-  let handleAlgorithmChange: HomeContext.HomeContextInterface["handleAlgorithmChange"];
+  let mockContext: HomeContextInterface;
+  let handleAlgorithmChange: HomeContextInterface["handleAlgorithmChange"];
   let handleBackgroundColorInputChange: (value: string) => void;
   let handleTextColorInputChange: (value: string) => void;
 
-  vi.spyOn(HomeContext, "useSiteData").mockImplementation(
-    (): HomeContext.HomeContextInterface => mockContext,
-  );
+  vi.spyOn(homeContext, "useSiteData").mockImplementation((): HomeContextInterface => mockContext);
 
   beforeAll((): void => {
     handleAlgorithmChange = vi.fn();
@@ -23,6 +23,7 @@ describe("ColorInputs", (): void => {
   beforeEach((): void => {
     vi.clearAllMocks();
     colorCombos = ColorCombos(["#fff", "#000"]);
+
     if (colorCombos !== false) {
       mockContext = {
         handleAlgorithmChange,

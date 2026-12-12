@@ -1,22 +1,22 @@
 interface SeoOptions {
-  title?: string;
   description: string;
+  title?: string;
 }
 
 interface SeoMeta {
-  title?: string;
-  name?: string;
   content: string;
+  name?: string;
+  title?: string;
 }
 
 const siteTitle = "Are My Colours Accessible";
 
-export const seo = ({ title = siteTitle, description }: SeoOptions): Array<SeoMeta> => [
-  { title, content: title },
-  { name: "description", content: description },
-  { name: "og:title", content: title },
-  { name: "og:description", content: description },
-  { name: "twitter:card", content: "summary" },
-  { name: "twitter:title", content: title },
-  { name: "twitter:description", content: description },
+export const seo = ({ description, title = siteTitle }: SeoOptions): Array<SeoMeta> => [
+  { content: title, title },
+  { content: description, name: "description" },
+  { content: title, name: "og:title" },
+  { content: description, name: "og:description" },
+  { content: "summary", name: "twitter:card" },
+  { content: title, name: "twitter:title" },
+  { content: description, name: "twitter:description" },
 ];

@@ -17,6 +17,7 @@ describe("hsl-slider", (): void => {
         value={30}
       />,
     );
+
     expect(asFragment()).toMatchSnapshot();
   });
 
@@ -35,6 +36,7 @@ describe("hsl-slider", (): void => {
           variant="compact"
         />,
       );
+
       expect(asFragment()).toMatchSnapshot();
     });
 
@@ -52,6 +54,7 @@ describe("hsl-slider", (): void => {
           variant="compact"
         />,
       );
+
       expect(getByLabelText("T")).not.toBeNull();
     });
   });
@@ -69,12 +72,14 @@ describe("hsl-slider", (): void => {
         value={30}
       />,
     );
+
     fireEvent.change(getByTestId("onchange-test"), { target: { value: "60" } });
     expect(onChangeMock).toHaveBeenCalled();
   });
 
   it("should call onchange callback when value changed with onInput", (): void => {
     const onInputMock = vi.fn();
+
     const { getByTestId } = render(
       <HSLSlider
         id="oninput-test"
@@ -87,6 +92,7 @@ describe("hsl-slider", (): void => {
         value={30}
       />,
     );
+
     fireEvent.change(getByTestId("oninput-test"), { target: { value: "60" } });
     expect(onInputMock).toHaveBeenCalled();
   });

@@ -18,7 +18,7 @@ A colour contrast checker built with [TanStack Start](https://tanstack.com/start
 ## Prerequisites
 
 - Node.js >= 22.18.0, matching `.nvmrc`
-- Bun >= 1.3
+- Bun 1.4.5, from `packageManager`
 
 ## Getting Started
 
@@ -37,8 +37,10 @@ The dev server runs on http://localhost:3000.
 | `bun run build`          | Build, generate Worker types, and type-check |
 | `bun run typecheck`      | Run `tsgo --noEmit`                          |
 | `bun run lint`           | Lint with Oxlint                             |
+| `bun run lint:fix`       | Lint with Oxlint and apply fixes             |
 | `bun run format`         | Format with Oxfmt                            |
 | `bun run format:check`   | Check formatting without writing             |
+| `bun run check`          | Lint and check formatting                    |
 | `bun run test`           | Run unit tests with Vitest                   |
 | `bun run e2e`            | Run browser tests with Playwright            |
 | `bun run smoke`          | Build and smoke-test routes and APIs         |

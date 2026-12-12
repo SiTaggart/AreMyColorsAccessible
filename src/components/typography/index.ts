@@ -7,8 +7,10 @@ interface HeadingProps {
   children?: React.ReactElement | string | number;
   variant?: "10";
 }
+
 const getHeadingStyleVariant = ({ variant }: HeadingProps): SerializedStyles => {
   let variantStyles = css``;
+
   switch (variant) {
     case "10": {
       variantStyles = css`
@@ -21,13 +23,16 @@ const getHeadingStyleVariant = ({ variant }: HeadingProps): SerializedStyles => 
       `;
       break;
     }
+
     default: {
       variantStyles = css``;
       break;
     }
   }
+
   return variantStyles;
 };
+
 const Heading = styled.h1<HeadingProps>`
   font-weight: 700;
   ${getHeadingStyleVariant};

@@ -1,7 +1,9 @@
 import { ColorCombo } from "color-combos";
 
 export type ContrastAlgorithm = "wcag2" | "apca";
+
 export type ColorPair = [string, string];
+
 export interface Levels {
   aa: boolean;
   aaa: boolean;
