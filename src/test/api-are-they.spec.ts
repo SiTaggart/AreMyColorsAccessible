@@ -18,4 +18,13 @@ describe("postAreThey", (): void => {
       message: "Error: colors must be an array of two color strings",
     });
   });
+
+  it("keeps the JSON parse error for malformed JSON", async (): Promise<void> => {
+    const response = await postBody("{");
+
+    expect(response.status).toBe(400);
+    await expect(response.json()).resolves.toEqual({
+      message: "Error: request body must be valid JSON",
+    });
+  });
 });

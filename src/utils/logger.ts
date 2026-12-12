@@ -1,14 +1,6 @@
 const log = <Fields>(level: "info" | "error", message: string, fields?: Fields): void => {
   const payload = fields === undefined ? { message } : Object.assign({ message }, fields);
-  const line = `${JSON.stringify(payload)}\n`;
-
-  if (level === "error") {
-    process.stderr.write(line);
-
-    return;
-  }
-
-  process.stdout.write(line);
+  console[level](JSON.stringify(payload));
 };
 
 export const logger = {

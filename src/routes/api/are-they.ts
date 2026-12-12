@@ -3,68 +3,52 @@ import { ensureColorsAreAnArrayOfTwo, getRating } from "../../utils/color-rating
 import { jsonResponse, parseJsonBody, preflightResponse } from "../../utils/http";
 import { logger } from "../../utils/logger";
 
-interface AreTheyBody {
-  colors?: string | Array<string>;
-}
+const invalidJsonMessage = "Error: request body must be valid JSON";
 
-type ReadBodyResult =
-  | {
-      body: AreTheyBody;
-      ok: true;
-    }
-  | {
-      ok: false;
-    };
+const invalidColorsMessage = "Error: colors must be an array of two color strings";
 
 const isString = (value: unknown): value is string => typeof value === "string";
 
-const isAreTheyBody = (value: unknown): value is AreTheyBody => {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
+const isStringArray = (value: unknown): value is Array<string> =>
+  Array.isArray(value) && value.every(isString);
 
-  if (!("colors" in value)) {
-    return true;
-  }
+const isPlainObject = (value: unknown): value is object =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
-  return isString(value.colors) || (Array.isArray(value.colors) && value.colors.every(isString));
-};
+const isStringColorList = (value: unknown): value is string | Array<string> =>
+  isString(value) || isStringArray(value);
 
-const readBody = async (request: Request): Promise<ReadBodyResult> => {
-  const result = await parseJsonBody(request);
-
-  if (!result.ok || !isAreTheyBody(result.body)) {
-    return { ok: false };
-  }
-
-  return {
-    body: result.body,
-    ok: true,
-  };
-};
+const jsonError = (message: string, status: number): Response =>
+  jsonResponse({ message }, { status });
 
 export const postAreThey = async (request: Request): Promise<Response> => {
-  const result = await readBody(request);
+  const result = await parseJsonBody(request);
 
   if (!result.ok) {
     logger.error("invalid json body");
 
-    return jsonResponse({ message: "Error: request body must be valid JSON" }, { status: 400 });
+    return jsonError(invalidJsonMessage, 400);
   }
 
-  const { body } = result;
-  logger.info("body", { body });
-  const colorsArray = body.colors ? ensureColorsAreAnArrayOfTwo(body.colors) : false;
+  if (
+    !isPlainObject(result.body) ||
+    !("colors" in result.body) ||
+    !isStringColorList(result.body.colors)
+  ) {
+    logger.error("invalid colors");
+
+    return jsonError(invalidColorsMessage, 400);
+  }
+
+  const colorsArray = ensureColorsAreAnArrayOfTwo(result.body.colors);
 
   if (!colorsArray) {
-    logger.error("no array", { body });
+    logger.error("invalid colors", { colors: result.body.colors });
 
-    return jsonResponse(
-      { message: "Error: must send a colors key with array of two colors" },
-      { status: 500 },
-    );
+    return jsonError(invalidColorsMessage, 400);
   }
 
+  logger.info("colors", { colors: colorsArray });
   const rating = getRating(colorsArray);
   logger.info("rating", { rating });
 

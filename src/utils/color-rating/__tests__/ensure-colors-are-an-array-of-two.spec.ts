@@ -18,6 +18,10 @@ describe("ensureColorsAreAnArrayOfTwo", () => {
     expect(ensureColorsAreAnArrayOfTwo(["foo", "bar"])).toEqual(["foo", "bar"]);
   });
 
+  test("should return false when the array values are not strings", () => {
+    expect(ensureColorsAreAnArrayOfTwo([1, 2])).toEqual(false);
+  });
+
   test("should return false with an array of one", () => {
     expect(ensureColorsAreAnArrayOfTwo(["foo"])).toEqual(false);
   });

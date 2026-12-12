@@ -15,18 +15,16 @@ const parseColorList = (colors: string): Array<string> | false => {
   }
 };
 
-export const ensureColorsAreAnArrayOfTwo = (colors: string | Array<string>): ColorPair | false => {
+export const ensureColorsAreAnArrayOfTwo = (
+  colors: string | Array<string | number>,
+): ColorPair | false => {
   const arrayOfColors = Array.isArray(colors) ? colors : parseColorList(colors);
 
-  if (arrayOfColors === false || arrayOfColors.length !== 2) {
+  if (!isStringArray(arrayOfColors) || arrayOfColors.length !== 2) {
     return false;
   }
 
   const [firstColor, secondColor] = arrayOfColors;
-
-  if (!isString(firstColor) || !isString(secondColor)) {
-    return false;
-  }
 
   return [firstColor, secondColor];
 };
