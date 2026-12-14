@@ -12,26 +12,19 @@ interface StyledLabelProps {
 }
 
 const getFontSize = (props: StyledLabelProps): string => {
-  let fontSize = "";
-
   switch (props.variant) {
     case "large": {
-      fontSize = "2.5rem";
-      break;
+      return "2.5rem";
     }
 
     case "compact": {
-      fontSize = "1rem";
-      break;
+      return "1rem";
     }
 
     default: {
-      fontSize = "1.2rem";
-      break;
+      return "1.2rem";
     }
   }
-
-  return fontSize;
 };
 
 const StyledLabel = styled.label<StyledLabelProps>`

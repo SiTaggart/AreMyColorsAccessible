@@ -835,4 +835,3 @@ describe("usePaletteData hook", (): void => {
     expect(result.current.paletteData.colorCombos[0]?.combinations[0]?.apca?.lc).toBe(0);
   });
 });
-/* eslint-enable react/display-name */

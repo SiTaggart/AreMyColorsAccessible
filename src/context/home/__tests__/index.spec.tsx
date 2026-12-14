@@ -444,4 +444,3 @@ describe("useSiteData hook", (): void => {
     expect(result.current.siteData.colorCombos[0]?.combinations[0]?.apca?.lc).toBe(0);
   });
 });
-/* eslint-enable react/display-name */

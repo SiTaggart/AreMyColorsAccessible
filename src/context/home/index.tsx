@@ -29,15 +29,11 @@ const checkBackgroundLightness = (hex: string): boolean => {
 };
 
 const isValidColor = (value: string): ColorInstance | false => {
-  let color: ColorInstance | false = false;
-
   try {
-    color = Color(value);
+    return Color(value);
   } catch {
     return false;
   }
-
-  return color;
 };
 
 const getColorCombos = (colors: Array<string>): Array<ColorCombo> => {

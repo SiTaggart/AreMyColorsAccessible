@@ -3,7 +3,7 @@ import styled from "@emotion/styled";
 import { breakpoint } from "../../styles/utils";
 
 interface HSLSLiderCommonProps {
-  variant?: "compact" | undefined | undefined;
+  variant?: "compact";
 }
 
 export const StyledHSLSlider = styled.div<HSLSLiderCommonProps>`
