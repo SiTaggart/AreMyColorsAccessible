@@ -49,18 +49,18 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.72.1",
+    "@cloudflare/vite-plugin": "1.72.2",
     "@emotion/jest": "11.14.2",
     "@nkzw/eslint-plugin": "3.0.0",
     "@nkzw/oxlint-config": "2.0.1",
-    "@oxlint/plugins": "1.95.0",
-    "@playwright/test": "1.65.2",
+    "@oxlint/plugins": "1.97.0",
+    "@playwright/test": "1.66.0",
     "@sitaggart/lint-config": "2.0.0",
     "@tanstack/react-router-devtools": "1.167.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/lodash": "4.17.28",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@typescript/native-preview": "7.0.0-dev.20260707.2",
@@ -68,17 +68,17 @@
     "@vitest/coverage-v8": "5.1.2",
     "eslint-plugin-no-only-tests": "3.4.0",
     "eslint-plugin-perfectionist": "5.14.0",
-    "jsdom": "31.0.1",
-    "oxfmt": "0.80.0",
+    "jsdom": "31.3.0",
+    "oxfmt": "0.82.0",
     "oxlint": "1.95.0",
-    "oxlint-tsgolint": "7.0.2008",
+    "oxlint-tsgolint": "7.0.2009",
     "typescript": "7.0.2",
-    "vite": "8.4.1",
+    "vite": "8.4.2",
     "vitest": "5.1.2",
-    "wrangler": "4.171.0"
+    "wrangler": "4.173.1"
   },
   "engines": {
-    "node": "26.14.0"
+    "node": "26.15.0"
   },
   "packageManager": "bun@1.4.5"
 }
