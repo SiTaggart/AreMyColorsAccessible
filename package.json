@@ -55,7 +55,7 @@
     "@nkzw/oxlint-config": "2.0.1",
     "@oxlint/plugins": "1.95.0",
     "@playwright/test": "1.65.2",
-    "@sitaggart/lint-config": "^2.0.0",
+    "@sitaggart/lint-config": "2.0.0",
     "@tanstack/react-router-devtools": "1.167.5",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
