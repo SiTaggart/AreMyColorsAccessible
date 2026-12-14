@@ -8,15 +8,21 @@ const requestedCorsHeaders = (request: Request): string =>
   request.headers.get("Access-Control-Request-Headers") ??
   corsHeaders["Access-Control-Allow-Headers"];
 
-export const jsonResponse = <Body>(body: Body, init: ResponseInit = {}): Response =>
-  new Response(JSON.stringify(body), {
-    ...init,
-    headers: {
-      "Content-Type": "application/json",
-      ...corsHeaders,
-      ...init.headers,
-    },
+export const jsonResponse = <Body>(body: Body, init: ResponseInit = {}): Response => {
+  const headers = new Headers({
+    "Content-Type": "application/json",
+    ...corsHeaders,
   });
+
+  for (const [key, value] of new Headers(init.headers)) {
+    headers.set(key, value);
+  }
+
+  return new Response(JSON.stringify(body), {
+    ...init,
+    headers,
+  });
+};
 
 export const preflightResponse = (request: Request): Response =>
   new Response(null, {

@@ -9,11 +9,9 @@ interface HeadingProps {
 }
 
 const getHeadingStyleVariant = ({ variant }: HeadingProps): SerializedStyles => {
-  let variantStyles = css``;
-
   switch (variant) {
     case "10": {
-      variantStyles = css`
+      return css`
         font-size: 2.4rem;
         text-align: center;
 
@@ -21,16 +19,12 @@ const getHeadingStyleVariant = ({ variant }: HeadingProps): SerializedStyles => 
           font-size: 3rem;
         }
       `;
-      break;
     }
 
     default: {
-      variantStyles = css``;
-      break;
+      return css``;
     }
   }
-
-  return variantStyles;
 };
 
 const Heading = styled.h1<HeadingProps>`

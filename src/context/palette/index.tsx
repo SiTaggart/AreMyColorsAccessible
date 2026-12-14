@@ -54,15 +54,11 @@ const convertColorValuesToArray = (colors: string): Array<string> => {
 };
 
 const isValidColor = (hex: string): ColorInstance | false => {
-  let color: ColorInstance | false = false;
-
   try {
-    color = Color(hex);
+    return Color(hex);
   } catch {
     return false;
   }
-
-  return color;
 };
 
 const getColorCombos = (colors: Array<string>): Array<ColorCombo> | false =>

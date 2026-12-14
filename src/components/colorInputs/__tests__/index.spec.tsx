@@ -1,7 +1,7 @@
 import { render, fireEvent } from "@testing-library/react";
 import ColorCombos, { ColorCombo } from "color-combos";
 import { ColorInputs } from "..";
-import { type HomeContextInterface } from "../../../context/home";
+import type { HomeContextInterface } from "../../../context/home";
 
 const homeContext = await import("../../../context/home");
 
